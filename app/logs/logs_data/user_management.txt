@@ -1,0 +1,1 @@
+2026-03-01 14:58:41.548 | ERROR    | app.modules.user.v1.services:user_register:56 - [MongoDB] password cannot be longer than 72 bytes, truncate manually if necessary (e.g. my_password[:72])
