@@ -23,7 +23,10 @@ class UserPg(PostgreSQLDocument):
             username        VARCHAR(255) PRIMARY KEY,
             user_group      VARCHAR(255) NOT NULL,
             email           VARCHAR(255) NOT NULL,
-            hashed_password TEXT NOT NULL
+            hashed_password TEXT NOT NULL,
+            auth_provider TEXT,
+            provider_id TEXT,
+            avatar_url TEXT
         )
     """
 
@@ -40,7 +43,10 @@ class UserMySQL(MySQLDocument):
             username        VARCHAR(255) PRIMARY KEY,
             user_group      VARCHAR(255) NOT NULL,
             email           VARCHAR(255) NOT NULL,
-            hashed_password TEXT NOT NULL
+            hashed_password TEXT NOT NULL,
+            auth_provider TEXT,
+            provider_id TEXT,
+            avatar_url TEXT
         )
     """
 
@@ -58,7 +64,10 @@ class UserMSSQL(MSSQLDocument):
             username        NVARCHAR(255) PRIMARY KEY,
             user_group      NVARCHAR(255) NOT NULL,
             email           NVARCHAR(255) NOT NULL,
-            hashed_password NVARCHAR(MAX) NOT NULL
+            hashed_password NVARCHAR(MAX) NOT NULL,
+            auth_provider NVARCHAR(255),
+            provider_id NVARCHAR(255),
+            avatar_url NVARCHAR(MAX)
         )
     """
 

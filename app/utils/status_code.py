@@ -94,6 +94,14 @@ class StatusCode(Enum):
         }
     }
 
+    INCORRECT_PASSWORD = {
+        "http_code": 400,
+        "content": {
+            "code": "AISS_00011",
+            "description": "Current password is incorrect"
+        }
+    }
+
     # Auth error codes used by permissions / access_control
     ERR_000001 = {
         "http_code": 400,
