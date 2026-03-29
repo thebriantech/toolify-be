@@ -38,10 +38,10 @@ _defaults: &defaults
 
   # Database backend
   # Which backend the auth module uses for login / token verification.
-  db_type: "mongodb"
+  db_type: "postgresql"
   # Comma-separated list of backends to connect on startup.
   # Valid values: mongodb, postgresql, mysql, mssql  |  "all" = every backend
-  enabled_backends: "mongodb"
+  enabled_backends: "postgresql"
 
   # MongoDB
   mongodb_host: "localhost"
