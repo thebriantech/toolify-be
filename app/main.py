@@ -167,6 +167,8 @@ async def lifespan(app: FastAPI):
 
     for model_cls in _ALL_MODELS:
         try:
+            if hasattr(model_cls, "ensure_schema"):
+                await model_cls.ensure_schema()
             model_cls.ensure_indexes()
         except Exception as exc:
             logger.warning(f"ensure_indexes failed for {model_cls.__name__}: {exc}")
