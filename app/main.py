@@ -190,7 +190,6 @@ server = FastAPI(
     lifespan=lifespan,
 )
 
-
 # ── Global exception handlers ────────────────────────────────────────────────
 
 @server.exception_handler(RequestValidationError)

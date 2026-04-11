@@ -147,3 +147,12 @@ production:
   mysql_max_overflow: 40
   mssql_host: "mssql"
   redis_host: "redis"
+
+  # OAuth Providers
+  google_client_id: ""
+  google_client_secret: ""
+  google_redirect_uri: "http://localhost:8000/api/v1/auth/oauth/google/callback"
+
+  github_client_id: ""
+  github_client_secret: ""
+  github_redirect_uri: "http://localhost:8000/api/v1/auth/oauth/github/callback"
