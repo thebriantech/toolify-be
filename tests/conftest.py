@@ -13,10 +13,10 @@ from fastapi.testclient import TestClient
 
 # ── Minimal env before loading anything ─────────────────────────────────────
 os.environ["APP_ENV"] = "development"
-os.environ["ENABLED_BACKENDS"] = "mongodb"
+os.environ["ENABLED_BACKENDS"] = "postgresql"
 os.environ["AUTH_SECRET_KEY"] = "test-secret-key-for-pytest"
 os.environ["SUPERUSER_USERNAME"] = "test-admin"
-os.environ["DB_TYPE"] = "mongodb"
+os.environ["DB_TYPE"] = "postgresql"
 
 
 # ── Bootstrap config ─────────────────────────────────────────────────────────
@@ -170,27 +170,18 @@ from app.modules.user.base_service import UserService
 _svc_logger = LogHandler.get_logger("general")
 
 _mock_item_svc = ItemService(ItemStore, "Mock", _svc_logger)
-_ITEM_SERVICES = {k: _mock_item_svc for k in ["mongo", "mongodb", "pg", "postgresql", "mysql", "mssql"]}
-_ItemRouter._mongo_svc = _mock_item_svc
+_ITEM_SERVICES = {k: _mock_item_svc for k in ["pg", "postgresql"]}
 _ItemRouter._pg_svc = _mock_item_svc
-_ItemRouter._mysql_svc = _mock_item_svc
-_ItemRouter._mssql_svc = _mock_item_svc
 _ItemRouter._SERVICES = _ITEM_SERVICES
 
 _mock_task_svc = TaskService(TaskStore, "Mock", _svc_logger)
-_TASK_SERVICES = {k: _mock_task_svc for k in ["mongo", "mongodb", "pg", "postgresql", "mysql", "mssql"]}
-_TaskRouter._mongo_svc = _mock_task_svc
+_TASK_SERVICES = {k: _mock_task_svc for k in ["pg", "postgresql"]}
 _TaskRouter._pg_svc = _mock_task_svc
-_TaskRouter._mysql_svc = _mock_task_svc
-_TaskRouter._mssql_svc = _mock_task_svc
 _TaskRouter._SERVICES = _TASK_SERVICES
 
 _mock_user_svc = UserService(UserStore, "Mock", _svc_logger)
-_USER_SERVICES = {k: _mock_user_svc for k in ["mongo", "mongodb", "pg", "postgresql", "mysql", "mssql"]}
-_UserRouter._mongo_svc = _mock_user_svc
+_USER_SERVICES = {k: _mock_user_svc for k in ["pg", "postgresql"]}
 _UserRouter._pg_svc = _mock_user_svc
-_UserRouter._mysql_svc = _mock_user_svc
-_UserRouter._mssql_svc = _mock_user_svc
 _UserRouter._SERVICES = _USER_SERVICES
 
 from fastapi import FastAPI

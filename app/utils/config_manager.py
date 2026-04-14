@@ -111,19 +111,6 @@ class AppConfig(BaseSettings):
     db_type: str
     enabled_backends: str
 
-    # ── MongoDB ──────────────────────────────────────────────────────────
-    mongodb_host: str
-    mongodb_port: int
-    mongodb_username: str
-    mongodb_password: str
-    mongodb_auth: str
-    mongodb_database: str
-    mongodb_max_pool_size: int
-    mongodb_min_pool_size: int
-    mongodb_connect_timeout_ms: int
-    mongodb_server_selection_timeout_ms: int
-    mongodb_socket_timeout_ms: int
-
     # ── PostgreSQL ───────────────────────────────────────────────────────
     pg_host: str
     pg_port: int
@@ -132,25 +119,6 @@ class AppConfig(BaseSettings):
     pg_database: str
     pg_pool_size: int
     pg_max_overflow: int
-
-    # ── MySQL / MariaDB ──────────────────────────────────────────────────
-    mysql_host: str
-    mysql_port: int
-    mysql_username: str
-    mysql_password: str
-    mysql_database: str
-    mysql_pool_size: int
-    mysql_max_overflow: int
-
-    # ── MSSQL (SQL Server) ───────────────────────────────────────────────
-    mssql_host: str
-    mssql_port: int
-    mssql_username: str
-    mssql_password: str
-    mssql_database: str
-    mssql_pool_size: int
-    mssql_max_overflow: int
-    mssql_driver: str
 
     # ── Auth / JWT ───────────────────────────────────────────────────────
     auth_secret_key: str
