@@ -208,6 +208,18 @@ class SQLDocument(BaseDocument):
         except Exception:
             return False
 
+    @classmethod
+    async def ensure_schema(cls) -> None:
+        """Run _DDL to create the table if it doesn't exist."""
+        ddl = getattr(cls, "_DDL", "")
+        if not ddl or not ddl.strip():
+            return
+        async with cls._engine().begin() as conn:
+            for statement in ddl.strip().split(";"):
+                statement = statement.strip()
+                if statement:
+                    await conn.execute(text(statement))
+
     # ── Custom query escape hatch ────────────────────────────────
 
     @classmethod

@@ -174,6 +174,16 @@ class AppConfig(BaseSettings):
     crypt_aes_key_file: Optional[str] = ""
     crypt_hmac_key_file: Optional[str] = ""
 
+    # OAuth 
+    google_client_id: Optional[str] = ""
+    google_client_secret: Optional[str] = ""
+    google_redirect_uri: Optional[str] = ""
+
+    github_client_id: Optional[str] = ""
+    github_client_secret: Optional[str] = ""
+    github_redirect_uri: Optional[str] = ""
+
+
     def get(self, key: str, default: Any = None) -> Any:
         """
         Retrieve any config value by name — including keys not declared as

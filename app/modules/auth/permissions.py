@@ -66,7 +66,7 @@ class access_control:
                     )
                 else:
                     token = auth_strs[1]
-                    valid = self.verify(token)
+                    valid = await self.verify(token)
                     if not valid["status"]:
                         raise HTTPException(
                             status_code=valid["http_code"],
@@ -113,7 +113,14 @@ class access_control:
                         )
                     else:
                         token = auth_strs[1]
-                        valid = self.verify(token)
+                        import asyncio
+                        try:
+                            loop = asyncio.get_running_loop()
+                            # If we are in a sync endpoint but an event loop exists, run it
+                            valid = loop.run_until_complete(self.verify(token))
+                        except RuntimeError:
+                            valid = asyncio.run(self.verify(token))
+                            
                         if not valid["status"]:
                             raise HTTPException(
                                 status_code=valid["http_code"],
@@ -124,7 +131,7 @@ class access_control:
                             return func(*args, **kwargs)
             return sync_wrapper
 
-    def verify(self, token):
+    async def verify(self, token):
         try:
             payload = jwt.decode(token,
                                 ConfigManager.config.auth_secret_key,
@@ -138,21 +145,9 @@ class access_control:
                     "detail": StatusCode.ERR_000003.value["detail"]
                 }
             UserModel = get_user_model()
-            import asyncio
-            import concurrent.futures
-            coro = UserModel.find_one({"username": username})
-            if inspect.isawaitable(coro):
-                try:
-                    asyncio.get_running_loop()
-                    # Running inside an async context — run in a new thread
-                    with concurrent.futures.ThreadPoolExecutor() as pool:
-                        future = pool.submit(asyncio.run, coro)
-                        user = future.result(timeout=10)
-                except RuntimeError:
-                    # No running loop — run directly
-                    user = asyncio.run(coro)
-            else:
-                user = coro
+            
+            user = await UserModel.find_one({"username": username})
+
             if not user["status"] or len(user.get("result", [])) == 0:
                 self.logger.error(f"Decoded username {username} but username does not exist")
                 return {
