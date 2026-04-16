@@ -13,66 +13,44 @@ from fastapi_utils.cbv import cbv
 
 from .schemas import ItemCreate, ItemUpdate
 from .services import ItemServiceV2
-from ..models import ItemMongo, ItemPg, ItemMySQL, ItemMSSQL
+from ..models import ItemPg
 from app.logs import LogHandler
 from app.modules.auth.permissions import access_control
 
-router = APIRouter(prefix="/items", tags=["Items Management v2 — Multi-Backend"])
+router = APIRouter(prefix="/items", tags=["Items Management v2"])
 
 
 @cbv(router)
 class ItemRouterV2:
     logger = LogHandler.get_logger("general")
-
-    _mongo_svc = ItemServiceV2(ItemMongo, "MongoDB", logger)
     _pg_svc = ItemServiceV2(ItemPg, "PostgreSQL", logger)
-    _mysql_svc = ItemServiceV2(ItemMySQL, "MySQL", logger)
-    _mssql_svc = ItemServiceV2(ItemMSSQL, "MSSQL", logger)
 
-    _SERVICES = {
-        "mongo": _mongo_svc,
-        "mongodb": _mongo_svc,
-        "pg": _pg_svc,
-        "postgresql": _pg_svc,
-        "mysql": _mysql_svc,
-        "mssql": _mssql_svc,
-    }
-
-    def _svc(self, backend: str) -> ItemServiceV2:
-        svc = self._SERVICES.get(backend)
-        if not svc:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Unknown backend '{backend}'. Use: {', '.join(self._SERVICES)}",
-            )
-        return svc
-
-    @router.post("/{backend}", summary="Create item (v2)")
+    @router.post("/", summary="Create item (v2)")
     @access_control()
-    async def create_item(self, request: Request, backend: str, data: ItemCreate):
-        result = await self._svc(backend).create_item(data.model_dump())
+    async def create_item(self, request: Request, data: ItemCreate):
+        result = await self._pg_svc.create_item(data.model_dump())
         return JSONResponse(status_code=result["http_code"], content=result["content"])
 
-    @router.get("/{backend}", summary="List all items (v2)")
+    @router.get("/", summary="List all items (v2)")
     @access_control()
-    async def get_all_items(self, request: Request, backend: str):
-        result = await self._svc(backend).get_all_items()
+    async def get_all_items(self, request: Request):
+        result = await self._pg_svc.get_all_items()
         return JSONResponse(status_code=result["http_code"], content=result["content"])
 
-    @router.get("/{backend}/{item_id}", summary="Get one item (v2)")
+    @router.get("/{item_id}", summary="Get one item (v2)")
     @access_control()
-    async def get_item(self, request: Request, backend: str, item_id: str):
-        result = await self._svc(backend).get_item(item_id)
+    async def get_item(self, request: Request, item_id: str):
+        result = await self._pg_svc.get_item(item_id)
         return JSONResponse(status_code=result["http_code"], content=result["content"])
 
-    @router.put("/{backend}/{item_id}", summary="Update item (v2)")
+    @router.put("/{item_id}", summary="Update item (v2)")
     @access_control()
-    async def update_item(self, request: Request, backend: str, item_id: str, data: ItemUpdate):
-        result = await self._svc(backend).update_item(item_id, data.model_dump())
+    async def update_item(self, request: Request, item_id: str, data: ItemUpdate):
+        result = await self._pg_svc.update_item(item_id, data.model_dump())
         return JSONResponse(status_code=result["http_code"], content=result["content"])
 
-    @router.delete("/{backend}/{item_id}", summary="Delete item (v2)")
+    @router.delete("/{item_id}", summary="Delete item (v2)")
     @access_control()
-    async def delete_item(self, request: Request, backend: str, item_id: str):
-        result = await self._svc(backend).delete_item(item_id)
+    async def delete_item(self, request: Request, item_id: str):
+        result = await self._pg_svc.delete_item(item_id)
         return JSONResponse(status_code=result["http_code"], content=result["content"])

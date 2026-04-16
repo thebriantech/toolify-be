@@ -11,22 +11,13 @@ services:
       - "${APP_PORT:-18000}:8000"
     environment:
       - APP_ENV=${APP_ENV:-production}
-      - MONGODB_HOST=mongodb
-      - MONGODB_PORT=27017
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - PG_HOST=postgres
       - PG_PORT=5432
-      - MYSQL_HOST=mysql
-      - MYSQL_PORT=3306
-      - MSSQL_HOST=mssql
-      - MSSQL_PORT=1433
       # Secrets — override via environment or a .env file (never commit real values)
-      - MONGODB_PASSWORD=${MONGODB_PASSWORD:-password}
       - AUTH_SECRET_KEY=${AUTH_SECRET_KEY:-change-me}
       - PG_PASSWORD=${PG_PASSWORD:-password}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-password}
-      - MSSQL_PASSWORD=${MSSQL_PASSWORD:-Password123!}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-}
@@ -36,37 +27,10 @@ services:
     volumes:
       - ./app/logs/logs_data:/app/app/logs/logs_data
     depends_on:
-      # mongodb:
-      #   condition: service_healthy
-      # redis:
-      #   condition: service_healthy
+      redis:
+        condition: service_healthy
       postgres:
         condition: service_healthy
-      # mysql:
-      #   condition: service_healthy
-      # mssql:
-      #   condition: service_healthy
-    networks:
-      - app-network
-
-  # --- MongoDB ---
-  mongodb:
-    image: mongo:7
-    container_name: fastapi-mongodb
-    restart: unless-stopped
-    ports:
-      - "${MONGODB_EXTERNAL_PORT:-27017}:27017"
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGODB_USERNAME:-admin}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGODB_PASSWORD:-password}
-    volumes:
-      - mongodb_data:/data/db
-    healthcheck:
-      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
     networks:
       - app-network
 
@@ -92,51 +56,6 @@ services:
     networks:
       - app-network
 
-  # --- MySQL ---
-  mysql:
-    image: mysql:8.0
-    container_name: fastapi-mysql
-    restart: unless-stopped
-    ports:
-      - "${MYSQL_EXTERNAL_PORT:-3306}:3306"
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-password}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-project_name}
-      MYSQL_USER: ${MYSQL_USERNAME:-appuser}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-password}
-    volumes:
-      - mysql_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_PASSWORD:-password}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
-    networks:
-      - app-network
-
-  # --- MSSQL (SQL Server) ---
-  mssql:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: fastapi-mssql
-    restart: unless-stopped
-    ports:
-      - "${MSSQL_EXTERNAL_PORT:-1433}:1433"
-    environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: ${MSSQL_PASSWORD:-Password123!}
-      MSSQL_PID: Developer
-    volumes:
-      - mssql_data:/var/opt/mssql
-    healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P '${MSSQL_PASSWORD:-Password123!}' -C -Q 'SELECT 1' -b -o /dev/null"]
-      interval: 15s
-      timeout: 10s
-      retries: 10
-      start_period: 30s
-    networks:
-      - app-network
-
   # --- Redis ---
   redis:
     image: redis:7-alpine
@@ -157,13 +76,7 @@ services:
       - app-network
 
 volumes:
-  mongodb_data:
-    driver: local
   postgres_data:
-    driver: local
-  mysql_data:
-    driver: local
-  mssql_data:
     driver: local
   redis_data:
     driver: local

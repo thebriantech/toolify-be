@@ -7,7 +7,7 @@ Startup / shutdown logic lives in the ``lifespan`` async context manager
 Order of operations at startup:
   1. Loggers are registered
   2. ConfigManager loads .env / environment variables
-  3. MongoDB connection is established (inside lifespan)
+  3. PostgreSQL connection is established (inside lifespan)
   4. Module routers are included
 
 Because routers access LogHandler and ConfigManager at *class-body* time
@@ -71,40 +71,17 @@ async def lifespan(app: FastAPI):
 
     # ── Database(s) ────────────────────────────────────────────────────────
     from app.db import register_manager, disconnect_all
-    from app.db.mongodb_manager import MongoDBManager
     from app.db.postgresql_manager import PostgreSQLManager
-    from app.db.mysql_manager import MySQLManager
-    from app.db.mssql_manager import MSSQLManager
 
     cfg = ConfigManager.config
 
     # Parse enabled backends from config
     _raw = cfg.enabled_backends.strip().lower()
     if _raw == "all":
-        _enabled = {"mongodb", "postgresql", "mysql", "mssql"}
+        _enabled = {"postgresql"}
     else:
         _enabled = {b.strip() for b in _raw.split(",") if b.strip()}
-
-    # 1. MongoDB — primary / default (async Motor driver)
-    if "mongodb" in _enabled:
-        mongo = MongoDBManager()
-        mongo.connect(
-            host=cfg.mongodb_host,
-            port=cfg.mongodb_port,
-            username=cfg.mongodb_username,
-            password=cfg.mongodb_password,
-            auth_source=cfg.mongodb_auth,
-            default_database=cfg.mongodb_database,
-            max_pool_size=cfg.mongodb_max_pool_size,
-            min_pool_size=cfg.mongodb_min_pool_size,
-            connect_timeout_ms=cfg.mongodb_connect_timeout_ms,
-            server_selection_timeout_ms=cfg.mongodb_server_selection_timeout_ms,
-            socket_timeout_ms=cfg.mongodb_socket_timeout_ms,
-        )
-        register_manager("default", mongo)
-        logger.info("MongoDB connected")
-
-    # 2. PostgreSQL (async asyncpg driver)
+    # 1. PostgreSQL (async asyncpg driver)
     if "postgresql" in _enabled:
         pg = PostgreSQLManager()
         pg.connect(
@@ -119,50 +96,19 @@ async def lifespan(app: FastAPI):
         register_manager("postgres", pg)
         logger.info("PostgreSQL connected")
 
-    # 3. MySQL (async aiomysql driver)
-    if "mysql" in _enabled:
-        my = MySQLManager()
-        my.connect(
-            host=cfg.mysql_host,
-            port=cfg.mysql_port,
-            username=cfg.mysql_username,
-            password=cfg.mysql_password,
-            database=cfg.mysql_database,
-            pool_size=cfg.mysql_pool_size,
-            max_overflow=cfg.mysql_max_overflow,
-        )
-        register_manager("mysql", my)
-        logger.info("MySQL connected")
-
-    # 4. MSSQL (sync pyodbc via thread executor)
-    if "mssql" in _enabled:
-        ms = MSSQLManager()
-        ms.connect(
-            host=cfg.mssql_host,
-            port=cfg.mssql_port,
-            username=cfg.mssql_username,
-            password=cfg.mssql_password,
-            database=cfg.mssql_database,
-            pool_size=cfg.mssql_pool_size,
-            max_overflow=cfg.mssql_max_overflow,
-            driver=cfg.mssql_driver,
-        )
-        register_manager("mssql", ms)
-        logger.info("MSSQL connected")
-
     # ── Ensure indexes / tables for all models ─────────────────────────────
-    from app.modules.items.models import ItemMongo, ItemPg, ItemMySQL, ItemMSSQL
-    from app.modules.tasks.models import TaskMongo, TaskPg, TaskMySQL, TaskMSSQL
-    from app.modules.user.models import UserMongo, UserPg, UserMySQL, UserMSSQL
+    from app.modules.items.models import ItemPg
+    from app.modules.tasks.models import TaskPg
+    from app.modules.user.models import UserPg
 
     # All per-backend model classes that need ensure_indexes
     _ALL_MODELS = [
         # Items
-        ItemMongo, ItemPg, ItemMySQL, ItemMSSQL,
+        ItemPg,
         # Tasks
-        TaskMongo, TaskPg, TaskMySQL, TaskMSSQL,
+        TaskPg,
         # Users
-        UserMongo, UserPg, UserMySQL, UserMSSQL,
+        UserPg,
     ]
 
     for model_cls in _ALL_MODELS:

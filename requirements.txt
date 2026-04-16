@@ -3,7 +3,6 @@ fastapi-utils==0.7.0
 uvicorn[standard]==0.25.0
 PyJWT==2.9.0
 bcrypt>=4.0.0
-pymongo==4.6.1
 loguru==0.7.2
 python-dotenv==1.0.0
 pydantic-settings>=2.0.0
@@ -13,12 +12,8 @@ typing_inspect==0.9.0
 # ── SQL backends ─────────────────────────────────────────────────────────────
 sqlalchemy>=2.0.0
 psycopg2-binary>=2.9.0     # PostgreSQL
-pymysql>=1.1.0             # MySQL / MariaDB
-cryptography>=42.0.0       # Required by pymysql for MySQL 8 caching_sha2_password auth
-pyodbc>=5.0.0              # MSSQL (SQL Server) — requires ODBC Driver 18 at OS level
 
 # ── Async DB drivers ──────────────────────────────────────────────────────────
-motor>=3.3.0               # Async MongoDB (Motor)
 asyncpg>=0.29.0            # Async PostgreSQL driver
 aiomysql>=0.2.0            # Async MySQL driver
 

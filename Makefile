@@ -38,7 +38,7 @@ logs:
 
 # Start only the databases (no app container)
 up-db:
-	docker compose up -d mongodb postgres mysql mssql redis
+	docker compose up -d postgres
 
 # One-time: create the MSSQL database (SQL Server doesn't auto-create it)
 init-mssql:
